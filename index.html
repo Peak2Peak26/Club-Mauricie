@@ -249,13 +249,16 @@ footer a{color:var(--gray-700);font-weight:600}
 var S_ADULTE = ['S','M','L','XL','2XL','3XL','4XL'];
 var XS_ADULTE = ['XS','S','M','L','XL','2XL','3XL','4XL'];
 var S_KIDZ = ['XS','S','M','L','XL'];
+var XS_FEMME = ['XS','S','M','L','XL','2XL'];
 var PRODUCTS = [
-  { id:'tshirt', name:'T-Shirt', price:29.00, img:'images/tshirt-charbon.jpg', sizes:S_ADULTE, sizeChart:'images/charte-tshirt.jpg', kidzId:'tshirt-kidz',
+  { id:'tshirt', name:'T-Shirt', price:29.00, img:'images/tshirt-charbon.jpg', sizes:S_ADULTE, sizeChart:'images/charte-tshirt.jpg', kidzId:'tshirt-kidz', femmeId:'tshirt-femme',
     colors:[ { name:'Charbon', img:'images/tshirt-charbon.jpg' }, { name:'Gris Sport', img:'images/tshirt-gris-sport.jpg' } ] },
   { id:'tshirt-kidz', hidden:true, name:'T-Shirt (Kidz)', price:27.00, sizes:S_KIDZ },
-  { id:'manches-longues', name:'T-Shirt Manches Longues', price:35.00, img:'images/manches-longues-charbon.jpg', sizes:S_ADULTE, sizeChart:'images/charte-manches-longues.jpg', kidzId:'manches-longues-kidz',
+  { id:'tshirt-femme', hidden:true, name:'T-Shirt (Femme)', price:29.00, sizes:XS_FEMME },
+  { id:'manches-longues', name:'T-Shirt Manches Longues', price:35.00, img:'images/manches-longues-charbon.jpg', sizes:S_ADULTE, sizeChart:'images/charte-manches-longues.jpg', kidzId:'manches-longues-kidz', femmeId:'manches-longues-femme',
     colors:[ { name:'Charbon', img:'images/manches-longues-charbon.jpg' }, { name:'Gris Sport', img:'images/manches-longues-gris-sport.jpg' } ] },
   { id:'manches-longues-kidz', hidden:true, name:'T-Shirt Manches Longues (Kidz)', price:32.00, sizes:S_KIDZ },
+  { id:'manches-longues-femme', hidden:true, name:'T-Shirt Manches Longues (Femme)', price:35.00, sizes:XS_FEMME },
   { id:'crewneck', name:'Crewneck', price:45.00, img:'images/crewneck-charbon.jpg', sizes:S_ADULTE, sizeChart:'images/charte-crewneck.jpg', kidzId:'crewneck-kidz',
     colors:[ { name:'Charbon', img:'images/crewneck-charbon.jpg' }, { name:'Gris Sport', img:'images/crewneck-gris-sport.jpg' } ] },
   { id:'crewneck-kidz', hidden:true, name:'Crewneck (Kidz)', price:42.00, sizes:S_KIDZ },
@@ -324,19 +327,24 @@ function renderProducts() {
   grid.innerHTML = PRODUCTS.filter(function(p){ return !p.hidden; }).map(function(p, idx) {
     var aud = selectedAudience[p.id] || 'adulte';
     var kidzProd = p.kidzId ? PRODUCTS.filter(function(x){ return x.id === p.kidzId; })[0] : null;
-    var active = (aud === 'kidz' && kidzProd) ? kidzProd : p;
+    var femmeProd = p.femmeId ? PRODUCTS.filter(function(x){ return x.id === p.femmeId; })[0] : null;
+    var active = (aud === 'kidz' && kidzProd) ? kidzProd : (aud === 'femme' && femmeProd) ? femmeProd : p;
 
-    var audienceToggle = kidzProd ? (
-      '<div class="audience-toggle-row">' +
-        '<button type="button" class="audience-btn' + (aud !== 'kidz' ? ' active' : '') + '" onclick="selectAudience(\'' + p.id + '\',\'adulte\')">Adulte</button>' +
-        '<button type="button" class="audience-btn' + (aud === 'kidz' ? ' active' : '') + '" onclick="selectAudience(\'' + p.id + '\',\'kidz\')">Kidz</button>' +
+    function audBtn(key, label) {
+      return '<button type="button" class="audience-btn' + (aud === key ? ' active' : '') + '" onclick="selectAudience(\'' + p.id + '\',\'' + key + '\')">' + label + '</button>';
+    }
+    var audienceToggle = (kidzProd || femmeProd) ? (
+      '<div class="audience-toggle-row">' + audBtn('adulte', 'Adulte') +
+        (femmeProd ? audBtn('femme', 'Femme') : '') +
+        (kidzProd ? audBtn('kidz', 'Kidz') : '') +
       '</div>'
     ) : '';
 
     var sizeOpts = active.sizes.map(function(s){ return '<option value="' + s + '">' + s + (BIG_SIZES.indexOf(s)!==-1 ? ' (+' + fmt(SURCHARGE) + ')' : '') + '</option>'; }).join('');
-    var hasBigSizes = active.sizes.some(function(s){ return BIG_SIZES.indexOf(s) !== -1; });
+    var regSizes = active.sizes.filter(function(s){ return BIG_SIZES.indexOf(s) === -1; });
+    var bigSizes = active.sizes.filter(function(s){ return BIG_SIZES.indexOf(s) !== -1; });
     var sizeNote = active.sizes.length <= 1 ? 'Taille unique' :
-      (active.sizes[0] + '–' + active.sizes[active.sizes.length - (hasBigSizes ? BIG_SIZES.length + 1 : 1)] + (hasBigSizes ? ', +' + fmt(SURCHARGE) + ' pour ' + BIG_SIZES.join('-') : ''));
+      (regSizes[0] + '–' + regSizes[regSizes.length - 1] + (bigSizes.length ? ', +' + fmt(SURCHARGE) + ' pour ' + bigSizes.join('-') : ''));
     var sizeChartLink = p.sizeChart ? '<button type="button" class="p-chart-link" onclick="openChart(\'' + p.sizeChart + '\',\'' + p.name + '\')">📏 Guide des tailles</button>' : '';
     var colorSwatches = '';
     if (p.colors) {
@@ -420,6 +428,7 @@ function addToCart(id) {
   var aud = selectedAudience[id] || 'adulte';
   var actualId = id;
   if (aud === 'kidz' && prod.kidzId) { actualId = prod.kidzId; prod = PRODUCTS.filter(function(p){ return p.id === actualId; })[0]; }
+  else if (aud === 'femme' && prod.femmeId) { actualId = prod.femmeId; prod = PRODUCTS.filter(function(p){ return p.id === actualId; })[0]; }
   var size = document.getElementById('size-' + id).value;
   var qty = Math.max(1, parseInt(document.getElementById('qty-' + id).value, 10) || 1);
   var color = parent.colors ? (selectedColors[id] || parent.colors[0].name) : null;

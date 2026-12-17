@@ -20,8 +20,10 @@ const SQUARE_API_BASE = process.env.SQUARE_ENV === 'sandbox'
 const PRODUCTS = {
   tshirt:                 { name: 'T-Shirt',                        base: 2900, colors: ['Charbon', 'Gris Sport'] }, // en cents
   'tshirt-kidz':          { name: 'T-Shirt (Kidz)',                 base: 2700, colors: ['Charbon', 'Gris Sport'] },
+  'tshirt-femme':         { name: 'T-Shirt (Femme)',                base: 2900, colors: ['Charbon', 'Gris Sport'] },
   'manches-longues':      { name: 'T-Shirt Manches Longues',        base: 3500, colors: ['Charbon', 'Gris Sport'] },
   'manches-longues-kidz': { name: 'T-Shirt Manches Longues (Kidz)', base: 3200, colors: ['Charbon', 'Gris Sport'] },
+  'manches-longues-femme':{ name: 'T-Shirt Manches Longues (Femme)',base: 3500, colors: ['Charbon', 'Gris Sport'] },
   crewneck:               { name: 'Crewneck',                       base: 4500, colors: ['Charbon', 'Gris Sport'] },
   'crewneck-kidz':        { name: 'Crewneck (Kidz)',                base: 4200, colors: ['Charbon', 'Gris Sport'] },
   hoodie:                 { name: 'Hoodie',                         base: 4900, colors: ['Charbon', 'Gris Sport'] },
